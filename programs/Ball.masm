@@ -1,0 +1,67 @@
+|1| JMP INT_1
+|2| JMP INT_2
+
+LDA R0 2     	; X - pozicia x
+LDA R1 0    	; Y - pozicia y
+LDA R2 2  	    ; DX - rychlost x
+LDA R3 1    	; DY - rychlost y
+
+LOOP:
+    CALL UPDATE		; Zobrazenie pozicie na displeji
+
+    ADD R0 R0,R2 	; Posun X o DX
+
+    CMPA R0 11		; Test prekrocenia x hranice
+    JNC BOUNCE_X
+
+X_DONE:
+    ADD R1 R1,R3	; Posun Y o DY
+
+    CMPA R1 10		; Test prekrocenia y hranice
+    JNC BOUNCE_Y
+
+Y_DONE:
+    JMP LOOP		; Opakovanie hlavneho loopu
+
+BOUNCE_X:
+    SUB R0 R0,R2	; Vratenie na poziciu pred prekrocenim hranice
+    NEG R2		    ; Otocenie rychlosti DX
+    ADD R0 R0,R2	; Posun na spravnu poziciu
+    JMP X_DONE
+
+BOUNCE_Y:
+    SUB R1 R1,R3	; Vratenie na poziciu pred prekrocenim hranice
+    NEG R3		    ; Otocenie rychlosti DX
+    ADD R1 R1,R3	; Posun na spravnu poziciu
+    JMP Y_DONE
+
+UPDATE:
+    LDA R6 1		;
+    L<< R6 R1,00	; Nastavenie riadku
+    MV R0,R7		; Nastavenie stĺpcu
+    MV R6,OUT		; Výpis riadku na OUT
+    ADDA R7 00F0	; HIGH signal a clock displeju
+    SUBA R7 00F0	; LOW signal na clock displeju
+
+    PUSHA ZERO 255
+    CALL WAIT
+    RET
+
+WAIT:		; Podprogram na vlozenie spomalenia
+    PUSH R0		; Odlozenie R0
+    PEEK R0 2		; Vytiahnutie vstupnej hodnoty cakania
+WAIT_LOOP:
+    DEC R0		; Zmensovanie nacitanej hodnoty, kym nie je 0
+    JNC WAIT_LOOP
+WAIT_DONE:
+    POP R0		; Obnova R0
+    RET 1
+
+
+INT_1:		; Interrupt na otočenie DX
+    NEG R2
+    IRET
+
+INT_2:		; Interrupt na otočenie DY
+    NEG R3
+    IRET

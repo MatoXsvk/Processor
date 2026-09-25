@@ -1,0 +1,23 @@
+; Inicializácia: NSD(24, 18)
+IN R0            ; Číslo A
+IN R1            ; Číslo B
+
+GCD_LOOP:
+    CMP R0,R1    ; Nastaví príznaky (F register) na základe R0 - R1
+    JZ GCD_END   ; Ak R0 == R1, našli sme NSD a končíme
+
+    ; Ak A < B, skočíme na odpočítanie B = B - A
+    ; Predpokladáme, že SUB/CMP nastavuje Carry/Negative flag pre podmienku JNC
+    JNC A_GREATER ; Ak A > B (žiaden carry pri odčítaní), skoč na A = A - B
+
+    SUB R1 R1,R0 ; B = B - A
+    JMP GCD_LOOP
+
+A_GREATER:
+    SUB R0 R0,R1 ; A = A - B
+    JMP GCD_LOOP
+
+GCD_END:
+    MV R1,R0      ; Výsledok ulož do registra B
+    MV R0,OUT     ; Výsledok daj na OUT
+    HLT          ; Zastav procesor

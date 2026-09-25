@@ -1,0 +1,10 @@
+|01| JMP HANDLER_01
+
+LDA R0 0
+LOOP:
+    HLT
+    INC R0
+    JMP LOOP
+
+HANDLER_01:
+    IRET+
