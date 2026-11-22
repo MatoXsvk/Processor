@@ -12,19 +12,44 @@ assembler (written in Python) and a few sample programs.
 | Path | Content |
 | :--- | :--- |
 | `processor/processor.dig` | Latest processor (v4), open it in Digital |
-| `compiler/compiler.py` | Assembler: `.masm` source to a ROM image (`out.bin`) |
+| `compiler/compiler.py` | Assembler entry point: `.masm` source to a ROM image (`out.bin`) |
+| `compiler/masm/instructions.csv` | The instruction set as a table: opcode and operand rules of every mnemonic |
+| `compiler/masm/` | The assembler's modules (instruction loader, assembler, output, disassembler, environment, CLI) |
 | `programs/` | Sample programs: `GCD`, `Fibonacci`, `Ball`, `interrupt_test` |
 | `docs/assembler.md` | Assembly language reference (in Slovak) |
+| `docs/compiler.md` | How the assembler works, how it runs and how it is structured |
 
 ## How to run a program
 
-1. Assemble: `python compiler/compiler.py`, then enter the path of a source file, for example
-   `programs/GCD.masm`. This writes `out.bin` to the current directory (it is git-ignored).
-   Requires Python 3.10 or newer.
-2. Open `processor/processor.dig` in Digital.
-3. Load `out.bin` into the `PROGRAM` ROM (edit the ROM and load the file). The ROM has *auto reload* enabled,
-   but its stored path is an absolute path on the author's machine
-   (`C:\Users\Matej\OneDrive\Počítač\out.bin`), so on any other setup you need to load the file yourself.
+1. Assemble (Python 3.10 or newer, no other dependencies):
+
+   ```
+   python compiler/compiler.py programs/GCD.masm
+   ```
+
+   This prints a listing (address, machine word, source line, labels) and writes `processor/out.bin`, next to
+   the circuit (git-ignored). Without a file argument it asks for one; an empty answer assembles
+   `programs/Ball.masm`. Errors name the file, line and source text, go to stderr and make the exit code non-zero.
+
+   | Option | Effect |
+   | :--- | :--- |
+   | `-o PATH` | Write the ROM image somewhere else |
+   | `-q` | One summary line instead of the full listing |
+   | `-w` | Assemble again every time the source file is saved |
+   | `-r [JAR]` | Open the processor in Digital afterwards; `JAR` is the path of `Digital.jar` (see below) |
+   | `-d [IMAGE]` | Print a ROM image as assembly (default `processor/out.bin`) instead of assembling |
+
+   Numbers are hexadecimal by default (`LDA R0 10` loads `0x10`). Write `0x1F`, `#31` (decimal) or `%11111`
+   (binary) to be explicit.
+2. Open `processor/processor.dig` in Digital, or let the assembler do it: `-r` runs
+   `java -jar <Digital.jar> processor/processor.dig`. It needs the path of `Digital.jar`, either right after the
+   option (`-r C:\path\to\Digital.jar`) or in the `DIGITAL_JAR` environment variable. Because `-r` takes the next
+   word as that path, put the program first (`GCD.masm -r jar`); a bare `-r prog.masm` is still read as a program.
+   `-w -r` together reassemble on every save and open Digital once;
+   restart the simulation to load the new program.
+3. The `PROGRAM` ROM has *reload at model start* enabled and its file set to plain `out.bin`. Digital looks for
+   that name in the circuit's folder, so the new program is picked up every time the simulation starts.
+   A path such as `..\out.bin` is not found, which is why the output lives next to the `.dig` file.
 4. Start the simulation. The clock `RLT` runs in real time at 200 Hz.
 
 What the `PRG`, `RUN` and `DISPLAY` inputs and the `1 T` clock do exactly is not documented anywhere in the

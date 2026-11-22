@@ -1,0 +1,74 @@
+mnemonic,opcode,reg_mode,reg_value,arg_mode,arg_value,note
+NOP,00,fixed,00,none,,
+IN,01,required,,none,,
+NOT,02,required,,none,,
+RST,03,required,,none,,
+MV,04,required,,none,,
+INC,06,required,,none,,
+DEC,07,required,,none,,
+OR,08,required,,required,,
+AND,09,required,,required,,
+XOR,0A,required,,required,,
+NEG,0B,required,,none,,
+ADD,0C,required,,required,,
+ADC,0D,required,,required,,
+SUB,0E,required,,required,,
+ULMULT,10,required,,required,,
+UHMULT,11,required,,required,,
+SLMULT,12,required,,required,,
+SHMULT,13,required,,required,,
+UDIV,14,required,,required,,
+UMOD,15,required,,required,,
+SDIV,16,required,,required,,
+SMOD,17,required,,required,,
+DIV,14,required,,required,,same opcode as UDIV
+MOD,15,required,,required,,same opcode as UMOD
+BSHL,18,required,,default,1,
+BSHR,19,required,,default,1,
+ASHL,1A,required,,default,1,
+ASHR,1B,required,,default,1,
+ROLL,1C,required,,default,1,
+ROLR,1D,required,,default,1,
+LDA,20,required,,required,,
+ADDA,21,required,,required,,
+SUBA,22,required,,required,,
+ST,24,required,,default,0,
+LD,25,required,,default,0,
+PUSH,28,required,,none,,
+POP,29,required,,default,0,
+PEEK,2A,required,,default,0,
+IPEEK,2F,required,,default,0,
+ZLDA,30,default,AF,required,,
+ZMV,31,required,,none,,
+NZLDA,34,default,AF,required,,
+NZMV,35,required,,none,,
+CLDA,38,default,AF,required,,
+CMV,39,required,,none,,
+NCLDA,3C,default,AF,required,,
+NCMV,3D,required,,none,,
+HLT,0F,fixed,0A,fixed,0A,
+JMP,20,fixed,FF,required,,same opcode as LDA
+JZ,30,fixed,FF,required,,same opcode as ZLDA
+JNZ,34,fixed,FF,required,,same opcode as NZLDA
+JC,38,fixed,FF,required,,same opcode as CLDA
+JNC,3C,fixed,FF,required,,same opcode as NCLDA
+CMP,0E,fixed,AA,required,,same opcode as SUB
+CALL,2B,fixed,AA,required,,
+RET,2C,fixed,AA,default,0,
+PUSHA,28,required,,default,0,same opcode as PUSH
+PUSHI,28,fixed,AA,required,,same opcode as PUSH
+ICALL,2D,fixed,CC,required,,
+INTR,2D,fixed,0F,required,,same opcode as ICALL
+IRET,2E,fixed,FF,default,0,
+IRET+,2F,fixed,FF,default,0,same opcode as IPEEK
+CMPA,22,set_low,FF,required,,same opcode as SUBA
+SET,04,set_high,FF,none,,same opcode as MV
+CLR,03,required,,none,,same opcode as RST
+B<<,18,required,,default,1,same opcode as BSHL
+B>>,19,required,,default,1,same opcode as BSHR
+L<<,18,required,,default,1,same opcode as BSHL
+L>>,19,required,,default,1,same opcode as BSHR
+A<<,1A,required,,default,1,same opcode as ASHL
+A>>,1B,required,,default,1,same opcode as ASHR
+R<<,1C,required,,default,1,same opcode as ROLL
+R>>,1D,required,,default,1,same opcode as ROLR
