@@ -1,0 +1,73 @@
+(*) = operation accesses memmory
+(-) = bad idea
+RX = working register R0-R7
+ARG (argument) = address
+VAL = 16 bit number
+
+
+ALU operations (like add, XOR, and...)
+INC R1,R2:	|6 OP|3 R1|3 R2|	12	+	0	=	12
+ALU R1,R2 R3:	|6 OP|3 R1|3 R2|3 R3|	15	+	0 	=	15
+-ADI R1,VAL R3:	|6 OP|3 R1|3 R3||16 VAL|12	+	16	=	28
+
+
+Memory manipulation (ST=LD):
+*ST R1,ARG:	|6 OP|3 R1||16 ARG| 	9	+	16 	=	25
+*ST R1,R2:	|6 OP|3 R1|3 R2|	12	+	0	=	12
+
+
+Stack:
+*PUSH R1:	|6 OP|3 R1|		9	+	0	=	9
+*POP R1:	|6 OP|3 R1|		9	+	0	=	9
+*PEEK R1:	|6 OP|3 R1|		9	+	0	=	9
+*PEEK R1,VAL:	|6 OP|3 R1||16 VAL|	9	+	16	=	25
+ 
+Immideate
+LDI R1,VAL:	|6 OP|3 R1||16 ARG| 	9	+	16	=	25
+
+
+MV R1,R2:	|6 OP|3 R1|3 R2| 	12	+	0	=	12
+NOP:		|6 OP|			6	+	0	=	6
+
+
+Calls:
+*CALL ARG:	|6 OP||16 ARG|		6	+	16	=	22
+*RET:		|6 OP|			6	+	0	=	6
+
+Jumps:
+JMP ARG:	|6 OP||16 ARG|		6	+	16	=	22
+
+JC ARG:		|6 OP||16 ARG|		6	+	16	=	22
+/
+JON BIT,ARG:	|6 OP|3 BIT||16 ARG|	9	+	16	=	25
+/
+-JANY BIT,ARG:	|6 OP||16 BIT||16 ARG|	6	+	32	=	38
+
+
+Formats (the ROM is read 16 bits at a time; bits not used by an instruction are ignored)
+A = 1 word  (16 b): OP + registers, no argument
+B = 2 words (32 b): word 1 as in A, word 2 = 16 b ARG/VAL (read in FETCH-II)
+
+Instruction		Format	Words	Mem	Fields used in word 1	Word 2
+INC R1,R2		A	1		R1 R2
+ALU R1,R2 R3		A	1		R1 R2 R3
+-ADI R1,VAL R3		B	2		R1 R3			VAL
+ST R1,ARG		B	2	*	R1			ARG
+LD R1,ARG		B	2	*	R1			ARG
+ST R1,R2		A	1	*	R1 R2
+LD R1,R2		A	1	*	R1 R2
+PUSH R1			A	1	*	R1
+POP R1			A	1	*	R1
+PEEK R1			A	1	*	R1
+PEEK R1,VAL		B	2	*	R1			VAL
+LDI R1,VAL		B	2		R1			VAL
+MV R1,R2		A	1		R1 R2
+NOP			A	1
+CALL ARG		B	2	*				ARG
+RET			A	1	*
+JMP ARG			B	2					ARG
+JC ARG			B	2					ARG
+JON BIT,ARG		B	2		BIT (3 b)		ARG
+-JANY BIT,ARG		does not fit: needs 3 words (16 b BIT + 16 b ARG)
+
+Open: operand order (which register is the destination), one jump scheme (JC / JON / mask).
